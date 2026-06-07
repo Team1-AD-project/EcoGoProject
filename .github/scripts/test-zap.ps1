@@ -26,7 +26,7 @@ try {
 }
 catch {
     Write-Host "✗ 应用未运行或不可达" -ForegroundColor Red
-    Write-Host "请先启动应用：java -jar target/EcoGo-*.jar"
+    Write-Host "请先启动应用：java -jar apps/backend/target/EcoGo-*.jar"
     exit 1
 }
 

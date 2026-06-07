@@ -7,9 +7,9 @@ echo "EcoGo 快速测试"
 echo "=========================================="
 echo ""
 
-# 1. 构建应用
+# 1. 构建应用 (run from repo root)
 echo "[1/5] 构建应用..."
-./mvnw clean package -DskipTests
+( cd apps/backend && ./mvnw clean package -DskipTests )
 if [[ $? -eq 0 ]]; then
     echo "✓ 应用构建成功"
 else
@@ -20,7 +20,7 @@ echo ""
 
 # 2. 构建Docker镜像
 echo "[2/5] 构建Docker镜像..."
-docker build -t ecogo:test . -q
+docker build -t ecogo:test apps/backend -q
 if [[ $? -eq 0 ]]; then
     echo "✓ Docker镜像构建成功"
 else
@@ -31,9 +31,7 @@ echo ""
 
 # 3. 启动监控栈
 echo "[3/5] 启动监控栈..."
-cd monitoring
-docker-compose up -d
-cd ..
+( cd infra/monitoring && docker-compose up -d )
 echo "等待服务启动..."
 sleep 20
 echo "✓ 监控栈已启动"
@@ -89,4 +87,4 @@ echo "  docker logs ecogo-test"
 echo ""
 echo "清理资源："
 echo "  docker stop ecogo-test && docker rm ecogo-test"
-echo "  cd monitoring && docker-compose down && cd .."
+echo "  ( cd infra/monitoring && docker-compose down )"

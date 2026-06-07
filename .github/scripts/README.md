@@ -87,7 +87,7 @@ python validate-yaml.py
 python .github/scripts/validate-yaml.py
 
 # 2. 启动应用
-java -jar target/EcoGo-*.jar &
+java -jar apps/backend/target/EcoGo-*.jar &
 
 # 3. 运行冒烟测试
 ./.github/scripts/smoke-tests.sh http://localhost:8090
@@ -108,7 +108,7 @@ cat /path/to/error.log
 ### 场景 3：本地安全测试
 ```bash
 # 启动应用
-java -jar target/EcoGo-*.jar
+java -jar apps/backend/target/EcoGo-*.jar
 
 # 新终端窗口运行 ZAP 扫描
 ./.github/scripts/test-zap.sh

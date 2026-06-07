@@ -74,10 +74,10 @@ test_maven() {
     fi
 
     print_test "Running Checkstyle..."
-    if mvn checkstyle:check -q 2>/dev/null; then
+    if mvn -f apps/backend/pom.xml checkstyle:check -q 2>/dev/null; then
         print_pass "Checkstyle passed"
     else
-        print_warning "Checkstyle issues found (check: mvn checkstyle:checkstyle)"
+        print_warning "Checkstyle issues found (check: mvn -f apps/backend/pom.xml checkstyle:checkstyle)"
     fi
 }
 
@@ -223,7 +223,7 @@ test_terraform() {
         print_warning "Terraform not found (required for deployment)"
     fi
 
-    if [[ -d "terraform" ]]; then
+    if [[ -d "infra/terraform" ]]; then
         print_test "Checking Terraform configuration..."
         if terraform validate -json 2>/dev/null | grep -q "valid"; then
             print_pass "Terraform configuration valid"
@@ -244,12 +244,12 @@ test_ansible() {
         print_warning "Ansible not found (required for deployment)"
     fi
 
-    if [[ -f "ansible/inventory.ini" ]]; then
+    if [[ -f "infra/ansible/inventory.ini" ]]; then
         print_test "Checking Ansible inventory..."
         print_pass "Ansible inventory file exists"
     fi
 
-    if [[ -f "ansible/deploy.yml" ]]; then
+    if [[ -f "infra/ansible/deploy.yml" ]]; then
         print_test "Checking Ansible playbook..."
         print_pass "Ansible playbook file exists"
     fi

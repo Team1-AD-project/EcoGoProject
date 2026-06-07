@@ -1,9 +1,14 @@
 #!/bin/bash
 
 # EcoGo Local Deployment Script
-# This script helps you deploy and test EcoGo locally
+# This script helps you deploy and test EcoGo locally.
+# Run it from the repository root (paths below are repo-root-relative).
 
 set -e
+
+# Monorepo paths
+BACKEND_DIR="apps/backend"
+MONITORING_DIR="infra/monitoring"
 
 # Colors for output
 RED='\033[0;31m'
@@ -52,7 +57,7 @@ read -p "Enter option (1-6): " option
 case $option in
     1)
         print_message "Building application..."
-        mvn clean package -DskipTests
+        mvn -f "$BACKEND_DIR/pom.xml" clean package -DskipTests
         print_message "Build completed successfully!"
         ;;
 
@@ -60,27 +65,27 @@ case $option in
         print_message "Running security scans..."
 
         print_message "Running Checkstyle..."
-        mvn checkstyle:check || print_warning "Checkstyle found issues"
+        mvn -f "$BACKEND_DIR/pom.xml" checkstyle:check || print_warning "Checkstyle found issues"
 
         print_message "Running SpotBugs..."
-        mvn spotbugs:check || print_warning "SpotBugs found issues"
+        mvn -f "$BACKEND_DIR/pom.xml" spotbugs:check || print_warning "SpotBugs found issues"
 
         print_message "Running OWASP Dependency Check..."
-        mvn dependency-check:check || print_warning "Dependency check found vulnerabilities"
+        mvn -f "$BACKEND_DIR/pom.xml" dependency-check:check || print_warning "Dependency check found vulnerabilities"
 
         print_message "Security scans completed. Check reports in target/ directory."
         ;;
 
     3)
         print_message "Building Docker image..."
-        mvn clean package -DskipTests
-        docker build -t ecogo:latest .
+        mvn -f "$BACKEND_DIR/pom.xml" clean package -DskipTests
+        docker build -t ecogo:latest "$BACKEND_DIR"
         print_message "Docker image built successfully!"
         ;;
 
     4)
         print_message "Deploying monitoring stack..."
-        cd monitoring
+        cd "$MONITORING_DIR"
         docker-compose up -d
         print_message "Monitoring stack deployed!"
         echo ""
@@ -96,17 +101,15 @@ case $option in
 
         # Build
         print_message "Step 1/4: Building application..."
-        mvn clean package -DskipTests
+        mvn -f "$BACKEND_DIR/pom.xml" clean package -DskipTests
 
         # Docker image
         print_message "Step 2/4: Building Docker image..."
-        docker build -t ecogo:latest .
+        docker build -t ecogo:latest "$BACKEND_DIR"
 
         # Deploy monitoring
         print_message "Step 3/4: Deploying monitoring stack..."
-        cd monitoring
-        docker-compose up -d
-        cd ..
+        ( cd "$MONITORING_DIR" && docker-compose up -d )
 
         # Wait for MongoDB
         print_message "Waiting for MongoDB to be ready..."
@@ -149,16 +152,14 @@ case $option in
         echo "  - View logs: docker logs -f ecogo-app"
         echo "  - Stop application: docker stop ecogo-app"
         echo "  - Remove application: docker rm ecogo-app"
-        echo "  - Stop all: ./scripts/local-deploy.sh (option 6)"
+        echo "  - Stop all: ./infra/scripts/local-deploy.sh (option 6)"
         ;;
 
     6)
         print_message "Stopping all containers..."
         docker stop ecogo-app 2>/dev/null || true
         docker rm ecogo-app 2>/dev/null || true
-        cd monitoring
-        docker-compose down
-        cd ..
+        ( cd "$MONITORING_DIR" && docker-compose down )
         print_message "All containers stopped and removed."
         ;;
 

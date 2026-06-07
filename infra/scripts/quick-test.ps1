@@ -5,9 +5,11 @@ Write-Host "EcoGo Quick Test" -ForegroundColor Green
 Write-Host "==========================================" -ForegroundColor Green
 Write-Host ""
 
-# Step 1: Build Application
+# Step 1: Build Application (run from repo root)
 Write-Host "[1/5] Building application..." -ForegroundColor Cyan
+Push-Location apps/backend
 & .\mvnw.cmd clean package -DskipTests
+Pop-Location
 if ($LASTEXITCODE -eq 0) {
     Write-Host "OK: Application built successfully" -ForegroundColor Green
 } else {
@@ -18,7 +20,7 @@ Write-Host ""
 
 # Step 2: Build Docker Image
 Write-Host "[2/5] Building Docker image..." -ForegroundColor Cyan
-docker build -t ecogo:test .
+docker build -t ecogo:test apps/backend
 if ($LASTEXITCODE -eq 0) {
     Write-Host "OK: Docker image built successfully" -ForegroundColor Green
 } else {
@@ -29,7 +31,7 @@ Write-Host ""
 
 # Step 3: Start Monitoring Stack
 Write-Host "[3/5] Starting monitoring stack..." -ForegroundColor Cyan
-Push-Location monitoring
+Push-Location infra/monitoring
 docker-compose up -d
 Pop-Location
 Write-Host "Waiting for services to start..." -ForegroundColor Yellow
@@ -103,9 +105,9 @@ Write-Host ""
 Write-Host "Cleanup Resources:" -ForegroundColor Cyan
 Write-Host "  docker stop ecogo-test"
 Write-Host "  docker rm ecogo-test"
-Write-Host "  cd monitoring"
+Write-Host "  cd infra/monitoring"
 Write-Host "  docker-compose down"
-Write-Host "  cd .."
+Write-Host "  cd ../.."
 Write-Host ""
 
 Write-Host "Check running containers:" -ForegroundColor Cyan

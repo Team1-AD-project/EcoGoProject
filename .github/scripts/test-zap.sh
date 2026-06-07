@@ -25,7 +25,7 @@ if curl -sf "$TARGET_URL/actuator/health" > /dev/null; then
     echo "✓ 应用正在运行"
 else
     echo "✗ 应用未运行或不可达"
-    echo "请先启动应用：java -jar target/EcoGo-*.jar"
+    echo "请先启动应用：java -jar apps/backend/target/EcoGo-*.jar"
     exit 1
 fi
 

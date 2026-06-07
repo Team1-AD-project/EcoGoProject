@@ -1,8 +1,8 @@
 version: 2
 updates:
-  # Maven dependencies
+  # Maven dependencies (Spring Boot backend)
   - package-ecosystem: "maven"
-    directory: "/"
+    directory: "/apps/backend"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -19,7 +19,27 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
-    
+
+  # npm dependencies (admin web frontend)
+  - package-ecosystem: "npm"
+    directory: "/apps/admin-web"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "frontend"
+
+  # Gradle dependencies (Android app)
+  - package-ecosystem: "gradle"
+    directory: "/apps/android"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "android"
+
   # GitHub Actions
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -32,7 +52,7 @@ updates:
     
   # Docker
   - package-ecosystem: "docker"
-    directory: "/"
+    directory: "/apps/backend"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 3

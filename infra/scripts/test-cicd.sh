@@ -89,13 +89,13 @@ test_configuration_files() {
 
     REQUIRED_FILES=(
         ".github/workflows/cicd-pipeline.yml"
-        "Dockerfile"
-        "pom.xml"
-        "sonar-project.properties"
-        "terraform/main.tf"
-        "ansible/deploy.yml"
-        "monitoring/docker-compose.yml"
-        "scripts/local-deploy.sh"
+        "apps/backend/Dockerfile"
+        "apps/backend/pom.xml"
+        "apps/backend/sonar-project.properties"
+        "infra/terraform/main.tf"
+        "infra/ansible/deploy.yml"
+        "infra/monitoring/docker-compose.yml"
+        "infra/scripts/local-deploy.sh"
     )
 
     for file in "${REQUIRED_FILES[@]}"; do
@@ -113,10 +113,10 @@ test_lint() {
     print_header "测试3: LINT检查 (Checkstyle)"
     print_info "这可能需要2-3分钟..."
 
-    if mvn checkstyle:check -q 2>/dev/null; then
+    if mvn -f apps/backend/pom.xml checkstyle:check -q 2>/dev/null; then
         print_pass "Checkstyle检查通过"
     else
-        print_warning "Checkstyle发现问题(查看: mvn checkstyle:checkstyle)"
+        print_warning "Checkstyle发现问题(查看: mvn -f apps/backend/pom.xml checkstyle:checkstyle)"
     fi
 }
 
@@ -125,10 +125,10 @@ test_build() {
     print_header "测试4: 应用构建"
     print_info "这可能需要3-5分钟..."
 
-    if mvn clean package -DskipTests -q 2>/dev/null; then
+    if mvn -f apps/backend/pom.xml clean package -DskipTests -q 2>/dev/null; then
         print_pass "应用构建成功"
 
-        if [[ -f "target/EcoGo-0.0.1-SNAPSHOT.jar" ]]; then
+        if [[ -f "apps/backend/target/EcoGo-0.0.1-SNAPSHOT.jar" ]]; then
             print_pass "JAR文件生成成功"
         fi
     else
@@ -142,7 +142,7 @@ test_docker_build() {
     print_header "测试5: Docker镜像构建"
     print_info "这可能需要2-3分钟..."
 
-    if docker build -t ecogo:cicd-test . -q 2>/dev/null; then
+    if docker build -t ecogo:cicd-test apps/backend -q 2>/dev/null; then
         print_pass "Docker镜像构建成功"
 
         IMAGE_ID=$(docker images ecogo:cicd-test -q)
@@ -159,7 +159,7 @@ test_monitoring_stack() {
     print_header "测试6: 监控栈启动"
     print_info "这可能需要1-2分钟..."
 
-    cd monitoring
+    cd infra/monitoring
 
     if docker-compose up -d 2>&1 | grep -q "done"; then
         print_pass "监控栈启动成功"
@@ -191,7 +191,7 @@ test_monitoring_stack() {
         print_fail "监控栈启动失败"
     fi
 
-    cd ..
+    cd ../..
 }
 
 # 测试7: 应用启动
@@ -278,7 +278,7 @@ cleanup() {
     docker rmi ecogo:cicd-test 2>/dev/null || true
     print_pass "镜像已清理"
 
-    print_info "监控栈已保留（cd monitoring && docker-compose down 可停止）"
+    print_info "监控栈已保留（cd infra/monitoring && docker-compose down 可停止）"
 }
 
 # 主函数

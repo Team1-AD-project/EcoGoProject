@@ -2,11 +2,13 @@
 
 EcoGo is a **campus green mobility and engagement platform** designed around **NUS (National University of Singapore)** use cases. It combines **trip tracking**, **eco-points & rewards redemption**, **interactive maps & route planning**, **real-time campus shuttle info**, and an **AI chatbot assistant** to help users make greener travel choices and participate in campus-wide challenges.
 
-This repository contains:
-- **Java Backend** (`Backend/`): Spring Boot API, MongoDB persistence, JWT security, and an integrated mobile chatbot endpoint (RAG/tool orchestration supported).
-- **Android App** (`Android/`): mobile client for EcoGo features and chatbot UI.
-- **Web Admin/Management UI** (`Web/`): React + TypeScript + Vite based management system.
-- **Python Chatbot Stack** (`chatbot/`, optional): FastAPI backend + RAG knowledge base (FAISS) + model training/serving utilities.
+This repository is organised as a monorepo:
+- **Java Backend** (`apps/backend/`): Spring Boot API, MongoDB persistence, JWT security, and an integrated mobile chatbot endpoint (RAG/tool orchestration supported).
+- **Android App** (`apps/android/`): mobile client for EcoGo features and chatbot UI.
+- **Web Admin/Management UI** (`apps/admin-web/`): React + TypeScript + Vite based management system.
+- **Infrastructure** (`infra/`): Ansible, Terraform, Prometheus/Grafana monitoring, JMeter performance tests, and deploy/test scripts.
+- **ML Training** (`ml/`): Python model-training utilities (churn random-forest and transport-mode sensor model).
+- **Docs** (`docs/`): architecture notes, API/integration guides and example snippets.
 
 ## Key Features
 
@@ -24,7 +26,7 @@ This repository contains:
 
 ## Integrations (Highlights)
 
-- **NUS NextBus API**: real shuttle arrival data provider (see `Backend/src/main/java/com/example/EcoGo/service/chatbot/NusBusProvider.java`)
+- **NUS NextBus API**: real shuttle arrival data provider (see `apps/backend/src/main/java/com/example/EcoGo/service/chatbot/NusBusProvider.java`)
 - **Google Maps API (scaffolded)**: Android project includes placeholder configuration and dependency stubs (currently commented/disabled in some builds for faster startup)
 - **Chatbot options**:
   - Java backend integrated chatbot endpoint (RAG/tool orchestration)
@@ -34,16 +36,22 @@ This repository contains:
 
 ```text
 .
-├── Backend/                 # Spring Boot backend (MongoDB, JWT, chatbot API)
-├── Android/                 # Android app (EcoGo)
-├── Web/                     # React + TS + Vite web management UI
-├── chatbot/                 # Optional Python chatbot stack (FastAPI/RAG/model)
-├── monitoring/              # Prometheus/Grafana docker-compose
-├── performance-tests/       # Load testing assets
-├── scripts/                 # Local verification/test scripts
-├── STARTUP_GUIDE.md         # Windows one-click startup scripts guide
-├── SETUP_GUIDE.md           # Backend + Android setup notes
-└── docs/                    # Architecture diagrams, IEEE paper, extra docs
+├── apps/
+│   ├── backend/             # Spring Boot backend (MongoDB, JWT, chatbot API)
+│   ├── android/             # Android app (EcoGo)
+│   └── admin-web/           # React + TS + Vite web management UI
+├── infra/
+│   ├── ansible/             # Ansible deployment playbooks
+│   ├── terraform/           # Terraform IaC
+│   ├── monitoring/          # Prometheus/Grafana docker-compose
+│   ├── performance-tests/   # JMeter load testing assets
+│   └── scripts/             # Local verification/test scripts
+├── ml/
+│   ├── ml_training/         # Churn model training (Python)
+│   └── transport-mode/      # Transport-mode sensor model training (Python)
+├── docs/                    # Architecture notes, API guides, examples/
+├── .github/                 # CI/CD workflow + scripts
+└── .zap/                    # OWASP ZAP (DAST) configuration
 ```
 
 ## Quick Start (Windows)
@@ -77,7 +85,7 @@ Option B (SSH tunnel to a remote MongoDB):
 ### 2) Java Backend (Spring Boot)
 
 ```bash
-cd Backend
+cd apps/backend
 .\mvnw.cmd spring-boot:run
 ```
 
@@ -107,14 +115,14 @@ Docs: `http://127.0.0.1:8000/docs`
 ## Web Admin UI (Vite)
 
 ```bash
-cd Web
+cd apps/admin-web
 npm install
 npm run dev
 ```
 
 ## Android App
 
-Open `Android/android-app` in Android Studio and run on emulator/device.
+Open `apps/android` in Android Studio and run on emulator/device.
 
 Note: If running the backend locally, the Android client may need the correct base URL:
 - Emulator → `http://10.0.2.2:8090/`
@@ -140,13 +148,15 @@ See `SETUP_GUIDE.md` for the exact file to change.
   - `CHATBOT_ECOGO_INTEGRATION_PLAN.md` — architecture & integration plan (Java/Python/Android, JWT, MongoDB)
   - `docs/Architecture_Diagrams.md` — architecture diagrams (Mermaid/TikZ)
 - **Trip & navigation**
-  - `TRIP_API_COMPLETE_GUIDE.md` — trip API integration guide
-  - `MAP_ACTIVITY_API_INTEGRATION.md` — MapActivity integration notes
+  - `docs/TRIP_API_COMPLETE_GUIDE.md` — trip API integration guide
+  - `docs/MAP_ACTIVITY_API_INTEGRATION.md` — MapActivity integration notes
+  - `docs/NAVIGATION_HISTORY_API.md` — navigation history API notes
 - **Testing**
-  - `LOCAL-TEST-GUIDE.md` — local end-to-end verification workflow
-  - `PERFORMANCE-TESTING.md` — performance testing notes
+  - `docs/LOCAL-TEST-GUIDE.md` — local end-to-end verification workflow
+  - `docs/PERFORMANCE-TESTING.md` — performance testing notes
+- **Other guides**: see the `docs/` directory (machine learning, quick-fix, SonarQube setup, etc.)
 
 ## Notes
 
 - **Secrets / keys**: do not commit private keys or tokens. Prefer environment variables and local-only config files.
-- **MongoDB host**: if you use a remote MongoDB, update the connection URI in `Backend/src/main/resources/application.yaml`.
+- **MongoDB host**: if you use a remote MongoDB, update the connection URI in `apps/backend/src/main/resources/application.yaml`.

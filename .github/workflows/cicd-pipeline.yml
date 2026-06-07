@@ -1,5 +1,12 @@
 name: EcoGo CI/CD Pipeline
 # Trigger CI run after disabling SonarCloud Automatic Analysis
+#
+# Monorepo layout note:
+# The Spring Boot backend lives in apps/backend. Maven jobs set a job-level
+# default working-directory of apps/backend. Steps that consume the built JAR
+# or infra assets run from the repo root and reference apps/backend/... ,
+# infra/... explicitly. Upload/download-artifact "path" values are always
+# relative to the repo root (GitHub Actions ignores working-directory for them).
 
 on:
   push:
@@ -17,6 +24,9 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     name: Lint & Code Quality
+    defaults:
+      run:
+        working-directory: apps/backend
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,9 +53,9 @@ jobs:
         with:
           name: lint-reports
           path: |
-            target/checkstyle-result.xml
-            target/site/checkstyle.html
-            target/site/checkstyle/
+            apps/backend/target/checkstyle-result.xml
+            apps/backend/target/site/checkstyle.html
+            apps/backend/target/site/checkstyle/
           if-no-files-found: warn
 
   # Stage 2: Unit Tests (JUnit 5)
@@ -53,6 +63,9 @@ jobs:
     runs-on: ubuntu-latest
     name: Unit Tests (JUnit)
     needs: lint
+    defaults:
+      run:
+        working-directory: apps/backend
     services:
       mongodb:
         image: mongo:latest
@@ -100,7 +113,7 @@ jobs:
         with:
           name: unit-test-reports
           path: |
-            target/surefire-reports/
+            apps/backend/target/surefire-reports/
           if-no-files-found: warn
 
   # Stage 3: SAST (Static Application Security Testing)
@@ -108,6 +121,9 @@ jobs:
     runs-on: ubuntu-latest
     name: SAST Analysis
     needs: unit-tests
+    defaults:
+      run:
+        working-directory: apps/backend
     steps:
       - uses: actions/checkout@v4
         with:
@@ -160,12 +176,12 @@ jobs:
         with:
           name: sast-reports
           path: |
-            target/spotbugsXml.xml
-            target/spotbugs.html
-            target/dependency-check-report.html
-            target/dependency-check-report.xml
-            target/dependency-check-report.json
-            dependency-check.log
+            apps/backend/target/spotbugsXml.xml
+            apps/backend/target/spotbugs.html
+            apps/backend/target/dependency-check-report.html
+            apps/backend/target/dependency-check-report.xml
+            apps/backend/target/dependency-check-report.json
+            apps/backend/dependency-check.log
           if-no-files-found: warn
 
   # Stage 3: Build Application
@@ -173,6 +189,9 @@ jobs:
     runs-on: ubuntu-latest
     name: Build Application
     needs: sast
+    defaults:
+      run:
+        working-directory: apps/backend
     steps:
       - uses: actions/checkout@v4
         with:
@@ -189,9 +208,10 @@ jobs:
         run: mvn clean package -DskipTests
 
       - name: Generate Build Artifacts
+        working-directory: ${{ github.workspace }}
         run: |
           mkdir -p build-artifacts
-          cp target/EcoGo-*.jar build-artifacts/
+          cp apps/backend/target/EcoGo-*.jar build-artifacts/
 
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
@@ -210,6 +230,9 @@ jobs:
     runs-on: ubuntu-latest
     name: Container Security Scan
     needs: build
+    defaults:
+      run:
+        working-directory: apps/backend
     permissions:
       contents: read
       security-events: write
@@ -277,6 +300,9 @@ jobs:
     runs-on: ubuntu-latest
     name: Code Coverage Gate
     needs: container-security
+    defaults:
+      run:
+        working-directory: apps/backend
     services:
       mongodb:
         image: mongo:latest
@@ -326,7 +352,7 @@ jobs:
         with:
           name: coverage-reports
           path: |
-            target/site/jacoco/
+            apps/backend/target/site/jacoco/
           if-no-files-found: warn
 
   # Stage 6: Code Quality Analysis (SonarQube)
@@ -335,6 +361,9 @@ jobs:
     name: SonarQube Analysis
     needs: coverage-check
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    defaults:
+      run:
+        working-directory: apps/backend
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
@@ -354,7 +383,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: coverage-reports
-          path: target/site/jacoco
+          path: apps/backend/target/site/jacoco
 
       - name: SonarQube Scan
         if: env.SONAR_TOKEN != ''
@@ -383,9 +412,9 @@ jobs:
         with:
           name: sonarqube-evidence
           path: |
-            .scannerwork/report-task.txt
-            .scannerwork/scanner-report/
-            target/sonar/
+            apps/backend/.scannerwork/report-task.txt
+            apps/backend/.scannerwork/scanner-report/
+            apps/backend/target/sonar/
           if-no-files-found: warn
 
   # Stage 7: Deploy to Staging Environment
@@ -487,6 +516,9 @@ jobs:
     name: Integration Tests
     needs: deploy-staging
     if: github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/feature/cicdfeature'
+    defaults:
+      run:
+        working-directory: apps/backend
     services:
       mongodb:
         image: mongo:latest
@@ -524,8 +556,8 @@ jobs:
         with:
           name: test-reports
           path: |
-            target/surefire-reports/
-            target/failsafe-reports/
+            apps/backend/target/surefire-reports/
+            apps/backend/target/failsafe-reports/
           if-no-files-found: warn
 
   # Stage 7: Smoke Tests
@@ -733,7 +765,7 @@ jobs:
         run: |
           echo "Running JMeter performance tests..."
           docker run --network="host" \
-            -v $(pwd)/performance-tests:/tests \
+            -v $(pwd)/infra/performance-tests:/tests \
             justb4/jmeter \
             -n -t /tests/load-test.jmx \
             -l /tests/results.jtl \
@@ -749,7 +781,7 @@ jobs:
         if: always()
         with:
           name: jmeter-report
-          path: performance-tests/report/
+          path: infra/performance-tests/report/
           if-no-files-found: warn
 
       - name: Upload Performance Raw Results (Artifact)
@@ -758,14 +790,14 @@ jobs:
         with:
           name: jmeter-raw
           path: |
-            performance-tests/results.jtl
+            infra/performance-tests/results.jtl
             app.log
           if-no-files-found: ignore
       
       - name: Check Performance Baseline
         run: |
           echo "Checking performance metrics..."
-          if [ -f performance-tests/results.jtl ]; then
+          if [ -f infra/performance-tests/results.jtl ]; then
             echo "Performance test results available"
           fi
         continue-on-error: true
@@ -941,7 +973,7 @@ jobs:
       - name: Deploy Prometheus
         run: |
           docker run -d --name prometheus \
-            -v $(pwd)/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml \
+            -v $(pwd)/infra/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml \
             -p 9090:9090 \
             prom/prometheus:latest
         continue-on-error: true
