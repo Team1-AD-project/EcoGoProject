@@ -1,4 +1,4 @@
-#!/bin/bash
+﻿#!/bin/bash
 
 # EcoGo Deployment Verification Script
 # This script verifies that all components of the CI/CD pipeline are working correctly
@@ -22,31 +22,31 @@ declare -a RESULTS
 
 # Helper functions
 print_header() {
-    echo -e "\n${BLUE}╔════════════════════════════════════════╗${NC}"
-    echo -e "${BLUE}║ $1${NC}"
-    echo -e "${BLUE}╚════════════════════════════════════════╝${NC}\n"
+    echo -e "\n${BLUE}鈺斺晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晽${NC}"
+    echo -e "${BLUE}鈺?$1${NC}"
+    echo -e "${BLUE}鈺氣晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨暆${NC}\n"
 }
 
 print_test() {
-    echo -e "${BLUE}→${NC} $1"
+    echo -e "${BLUE}鈫?{NC} $1"
 }
 
 print_pass() {
-    echo -e "${GREEN}✓ PASS${NC}: $1"
+    echo -e "${GREEN}鉁?PASS${NC}: $1"
     ((PASSED++))
-    RESULTS+=("✓ $1")
+    RESULTS+=("鉁?$1")
 }
 
 print_fail() {
-    echo -e "${RED}✗ FAIL${NC}: $1"
+    echo -e "${RED}鉁?FAIL${NC}: $1"
     ((FAILED++))
-    RESULTS+=("✗ $1")
+    RESULTS+=("鉁?$1")
 }
 
 print_warning() {
-    echo -e "${YELLOW}⚠ WARN${NC}: $1"
+    echo -e "${YELLOW}鈿?WARN${NC}: $1"
     ((WARNINGS++))
-    RESULTS+=("⚠ $1")
+    RESULTS+=("鈿?$1")
 }
 
 # Test functions
@@ -74,10 +74,10 @@ test_maven() {
     fi
 
     print_test "Running Checkstyle..."
-    if mvn -f apps/backend/pom.xml checkstyle:check -q 2>/dev/null; then
+    if mvn -f backend/pom.xml checkstyle:check -q 2>/dev/null; then
         print_pass "Checkstyle passed"
     else
-        print_warning "Checkstyle issues found (check: mvn -f apps/backend/pom.xml checkstyle:checkstyle)"
+        print_warning "Checkstyle issues found (check: mvn -f backend/pom.xml checkstyle:checkstyle)"
     fi
 }
 
@@ -294,19 +294,19 @@ print_summary() {
     echo -e "${RED}Failed:${NC} $FAILED"
 
     if [[ $FAILED -eq 0 ]]; then
-        echo -e "\n${GREEN}✓ All critical checks passed!${NC}"
+        echo -e "\n${GREEN}鉁?All critical checks passed!${NC}"
         return 0
     else
-        echo -e "\n${RED}✗ Some checks failed. Please review above.${NC}"
+        echo -e "\n${RED}鉁?Some checks failed. Please review above.${NC}"
         return 1
     fi
 }
 
 # Main execution
 main() {
-    echo -e "${GREEN}╔════════════════════════════════════════╗${NC}"
-    echo -e "${GREEN}║   EcoGo CI/CD Deployment Verification   ║${NC}"
-    echo -e "${GREEN}╚════════════════════════════════════════╝${NC}"
+    echo -e "${GREEN}鈺斺晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晽${NC}"
+    echo -e "${GREEN}鈺?  EcoGo CI/CD Deployment Verification   鈺?{NC}"
+    echo -e "${GREEN}鈺氣晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨暆${NC}"
 
     test_java
     test_maven

@@ -1,4 +1,4 @@
-#!/bin/bash
+﻿#!/bin/bash
 
 # EcoGo Local Deployment Script
 # This script helps you deploy and test EcoGo locally.
@@ -7,7 +7,7 @@
 set -e
 
 # Monorepo paths
-BACKEND_DIR="apps/backend"
+BACKEND_DIR="backend"
 MONITORING_DIR="infra/monitoring"
 
 # Colors for output

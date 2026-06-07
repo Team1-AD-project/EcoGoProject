@@ -1,4 +1,4 @@
-# EcoGo Quick Test Script - PowerShell Version
+﻿# EcoGo Quick Test Script - PowerShell Version
 
 Write-Host "==========================================" -ForegroundColor Green
 Write-Host "EcoGo Quick Test" -ForegroundColor Green
@@ -7,7 +7,7 @@ Write-Host ""
 
 # Step 1: Build Application (run from repo root)
 Write-Host "[1/5] Building application..." -ForegroundColor Cyan
-Push-Location apps/backend
+Push-Location backend
 & .\mvnw.cmd clean package -DskipTests
 Pop-Location
 if ($LASTEXITCODE -eq 0) {
@@ -20,7 +20,7 @@ Write-Host ""
 
 # Step 2: Build Docker Image
 Write-Host "[2/5] Building Docker image..." -ForegroundColor Cyan
-docker build -t ecogo:test apps/backend
+docker build -t ecogo:test backend
 if ($LASTEXITCODE -eq 0) {
     Write-Host "OK: Docker image built successfully" -ForegroundColor Green
 } else {

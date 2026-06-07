@@ -1,44 +1,44 @@
-#!/bin/bash
+﻿#!/bin/bash
 
-# 简化版测试脚本 - Windows友好
+# 绠€鍖栫増娴嬭瘯鑴氭湰 - Windows鍙嬪ソ
 
 echo "=========================================="
-echo "EcoGo 快速测试"
+echo "EcoGo 蹇€熸祴璇?
 echo "=========================================="
 echo ""
 
-# 1. 构建应用 (run from repo root)
-echo "[1/5] 构建应用..."
-( cd apps/backend && ./mvnw clean package -DskipTests )
+# 1. 鏋勫缓搴旂敤 (run from repo root)
+echo "[1/5] 鏋勫缓搴旂敤..."
+( cd backend && ./mvnw clean package -DskipTests )
 if [[ $? -eq 0 ]]; then
-    echo "✓ 应用构建成功"
+    echo "鉁?搴旂敤鏋勫缓鎴愬姛"
 else
-    echo "✗ 应用构建失败"
+    echo "鉁?搴旂敤鏋勫缓澶辫触"
     exit 1
 fi
 echo ""
 
-# 2. 构建Docker镜像
-echo "[2/5] 构建Docker镜像..."
-docker build -t ecogo:test apps/backend -q
+# 2. 鏋勫缓Docker闀滃儚
+echo "[2/5] 鏋勫缓Docker闀滃儚..."
+docker build -t ecogo:test backend -q
 if [[ $? -eq 0 ]]; then
-    echo "✓ Docker镜像构建成功"
+    echo "鉁?Docker闀滃儚鏋勫缓鎴愬姛"
 else
-    echo "✗ Docker镜像构建失败"
+    echo "鉁?Docker闀滃儚鏋勫缓澶辫触"
     exit 1
 fi
 echo ""
 
-# 3. 启动监控栈
-echo "[3/5] 启动监控栈..."
+# 3. 鍚姩鐩戞帶鏍?
+echo "[3/5] 鍚姩鐩戞帶鏍?.."
 ( cd infra/monitoring && docker-compose up -d )
-echo "等待服务启动..."
+echo "绛夊緟鏈嶅姟鍚姩..."
 sleep 20
-echo "✓ 监控栈已启动"
+echo "鉁?鐩戞帶鏍堝凡鍚姩"
 echo ""
 
-# 4. 启动应用
-echo "[4/5] 启动应用..."
+# 4. 鍚姩搴旂敤
+echo "[4/5] 鍚姩搴旂敤..."
 docker stop ecogo-test 2>/dev/null || true
 docker rm ecogo-test 2>/dev/null || true
 
@@ -50,41 +50,41 @@ docker run -d \
   -e SPRING_PROFILES_ACTIVE=test \
   ecogo:test
 
-echo "等待应用启动..."
+echo "绛夊緟搴旂敤鍚姩..."
 sleep 25
-echo "✓ 应用已启动"
+echo "鉁?搴旂敤宸插惎鍔?
 echo ""
 
-# 5. 测试端点
-echo "[5/5] 测试API端点..."
+# 5. 娴嬭瘯绔偣
+echo "[5/5] 娴嬭瘯API绔偣..."
 HEALTH=$(curl -s http://localhost:8091/actuator/health)
 if echo "$HEALTH" | grep -q "UP"; then
-    echo "✓ 健康检查: UP"
+    echo "鉁?鍋ュ悍妫€鏌? UP"
 else
-    echo "⚠ 健康检查: $HEALTH"
+    echo "鈿?鍋ュ悍妫€鏌? $HEALTH"
 fi
 
 METRICS=$(curl -s http://localhost:8091/actuator/prometheus | wc -l)
 if [[ $METRICS -gt 10 ]]; then
-    echo "✓ Prometheus指标: $METRICS 行"
+    echo "鉁?Prometheus鎸囨爣: $METRICS 琛?
 else
-    echo "⚠ Prometheus指标异常"
+    echo "鈿?Prometheus鎸囨爣寮傚父"
 fi
 echo ""
 
-# 完成
+# 瀹屾垚
 echo "=========================================="
-echo "测试完成！"
+echo "娴嬭瘯瀹屾垚锛?
 echo "=========================================="
 echo ""
-echo "访问地址："
-echo "- 应用健康: http://localhost:8091/actuator/health"
+echo "璁块棶鍦板潃锛?
+echo "- 搴旂敤鍋ュ悍: http://localhost:8091/actuator/health"
 echo "- Prometheus: http://localhost:9090"
 echo "- Grafana: http://localhost:3000 (admin/admin)"
 echo ""
-echo "查看日志："
+echo "鏌ョ湅鏃ュ織锛?
 echo "  docker logs ecogo-test"
 echo ""
-echo "清理资源："
+echo "娓呯悊璧勬簮锛?
 echo "  docker stop ecogo-test && docker rm ecogo-test"
 echo "  ( cd infra/monitoring && docker-compose down )"

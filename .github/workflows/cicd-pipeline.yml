@@ -1,10 +1,10 @@
-name: EcoGo CI/CD Pipeline
+﻿name: EcoGo CI/CD Pipeline
 # Trigger CI run after disabling SonarCloud Automatic Analysis
 #
 # Monorepo layout note:
-# The Spring Boot backend lives in apps/backend. Maven jobs set a job-level
-# default working-directory of apps/backend. Steps that consume the built JAR
-# or infra assets run from the repo root and reference apps/backend/... ,
+# The Spring Boot backend lives in backend. Maven jobs set a job-level
+# default working-directory of backend. Steps that consume the built JAR
+# or infra assets run from the repo root and reference backend/... ,
 # infra/... explicitly. Upload/download-artifact "path" values are always
 # relative to the repo root (GitHub Actions ignores working-directory for them).
 
@@ -26,7 +26,7 @@ jobs:
     name: Lint & Code Quality
     defaults:
       run:
-        working-directory: apps/backend
+        working-directory: backend
     steps:
       - uses: actions/checkout@v4
         with:
@@ -53,9 +53,9 @@ jobs:
         with:
           name: lint-reports
           path: |
-            apps/backend/target/checkstyle-result.xml
-            apps/backend/target/site/checkstyle.html
-            apps/backend/target/site/checkstyle/
+            backend/target/checkstyle-result.xml
+            backend/target/site/checkstyle.html
+            backend/target/site/checkstyle/
           if-no-files-found: warn
 
   # Stage 2: Unit Tests (JUnit 5)
@@ -65,7 +65,7 @@ jobs:
     needs: lint
     defaults:
       run:
-        working-directory: apps/backend
+        working-directory: backend
     services:
       mongodb:
         image: mongo:latest
@@ -113,7 +113,7 @@ jobs:
         with:
           name: unit-test-reports
           path: |
-            apps/backend/target/surefire-reports/
+            backend/target/surefire-reports/
           if-no-files-found: warn
 
   # Stage 3: SAST (Static Application Security Testing)
@@ -123,7 +123,7 @@ jobs:
     needs: unit-tests
     defaults:
       run:
-        working-directory: apps/backend
+        working-directory: backend
     steps:
       - uses: actions/checkout@v4
         with:
@@ -163,11 +163,11 @@ jobs:
         if: always()
         run: |
           echo "=== SAST Report Verification ==="
-          [ -f target/spotbugsXml.xml ] && echo "✓ SpotBugs XML found" || echo "✗ SpotBugs XML missing"
-          [ -f target/spotbugs.html ] && echo "✓ SpotBugs HTML found" || echo "✗ SpotBugs HTML missing"
-          [ -f target/dependency-check-report.html ] && echo "✓ Dependency-Check HTML found" || echo "✗ Dependency-Check HTML missing"
-          [ -f target/dependency-check-report.json ] && echo "✓ Dependency-Check JSON found" || echo "✗ Dependency-Check JSON missing"
-          [ -f target/dependency-check-report.xml ] && echo "✓ Dependency-Check XML found" || echo "✗ Dependency-Check XML missing"
+          [ -f target/spotbugsXml.xml ] && echo "鉁?SpotBugs XML found" || echo "鉁?SpotBugs XML missing"
+          [ -f target/spotbugs.html ] && echo "鉁?SpotBugs HTML found" || echo "鉁?SpotBugs HTML missing"
+          [ -f target/dependency-check-report.html ] && echo "鉁?Dependency-Check HTML found" || echo "鉁?Dependency-Check HTML missing"
+          [ -f target/dependency-check-report.json ] && echo "鉁?Dependency-Check JSON found" || echo "鉁?Dependency-Check JSON missing"
+          [ -f target/dependency-check-report.xml ] && echo "鉁?Dependency-Check XML found" || echo "鉁?Dependency-Check XML missing"
           echo "================================="
 
       - name: Upload SAST Reports
@@ -176,12 +176,12 @@ jobs:
         with:
           name: sast-reports
           path: |
-            apps/backend/target/spotbugsXml.xml
-            apps/backend/target/spotbugs.html
-            apps/backend/target/dependency-check-report.html
-            apps/backend/target/dependency-check-report.xml
-            apps/backend/target/dependency-check-report.json
-            apps/backend/dependency-check.log
+            backend/target/spotbugsXml.xml
+            backend/target/spotbugs.html
+            backend/target/dependency-check-report.html
+            backend/target/dependency-check-report.xml
+            backend/target/dependency-check-report.json
+            backend/dependency-check.log
           if-no-files-found: warn
 
   # Stage 3: Build Application
@@ -191,7 +191,7 @@ jobs:
     needs: sast
     defaults:
       run:
-        working-directory: apps/backend
+        working-directory: backend
     steps:
       - uses: actions/checkout@v4
         with:
@@ -211,7 +211,7 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: |
           mkdir -p build-artifacts
-          cp apps/backend/target/EcoGo-*.jar build-artifacts/
+          cp backend/target/EcoGo-*.jar build-artifacts/
 
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
@@ -232,7 +232,7 @@ jobs:
     needs: build
     defaults:
       run:
-        working-directory: apps/backend
+        working-directory: backend
     permissions:
       contents: read
       security-events: write
@@ -291,8 +291,8 @@ jobs:
         if: always()
         run: |
           echo "=== Trivy Evidence Verification ==="
-          [ -f trivy-results.sarif ] && echo "✓ SARIF report ($(wc -c < trivy-results.sarif) bytes)" || echo "✗ SARIF missing"
-          [ -f trivy-results.txt ] && echo "✓ Table report ($(wc -c < trivy-results.txt) bytes)" || echo "✗ Table missing"
+          [ -f trivy-results.sarif ] && echo "鉁?SARIF report ($(wc -c < trivy-results.sarif) bytes)" || echo "鉁?SARIF missing"
+          [ -f trivy-results.txt ] && echo "鉁?Table report ($(wc -c < trivy-results.txt) bytes)" || echo "鉁?Table missing"
           echo "===================================="
 
   # Stage 5: Code Coverage Gate
@@ -302,7 +302,7 @@ jobs:
     needs: container-security
     defaults:
       run:
-        working-directory: apps/backend
+        working-directory: backend
     services:
       mongodb:
         image: mongo:latest
@@ -341,9 +341,9 @@ jobs:
         if: always()
         run: |
           echo "=== Coverage Report Verification ==="
-          [ -f target/site/jacoco/jacoco.csv ] && echo "✓ jacoco.csv found" || echo "✗ jacoco.csv missing"
-          [ -f target/site/jacoco/jacoco.xml ] && echo "✓ jacoco.xml found" || echo "✗ jacoco.xml missing"
-          [ -f target/site/jacoco/index.html ] && echo "✓ index.html found" || echo "✗ index.html missing"
+          [ -f target/site/jacoco/jacoco.csv ] && echo "鉁?jacoco.csv found" || echo "鉁?jacoco.csv missing"
+          [ -f target/site/jacoco/jacoco.xml ] && echo "鉁?jacoco.xml found" || echo "鉁?jacoco.xml missing"
+          [ -f target/site/jacoco/index.html ] && echo "鉁?index.html found" || echo "鉁?index.html missing"
           echo "==================================="
       
       - name: Upload Coverage Reports
@@ -352,7 +352,7 @@ jobs:
         with:
           name: coverage-reports
           path: |
-            apps/backend/target/site/jacoco/
+            backend/target/site/jacoco/
           if-no-files-found: warn
 
   # Stage 6: Code Quality Analysis (SonarQube)
@@ -363,7 +363,7 @@ jobs:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     defaults:
       run:
-        working-directory: apps/backend
+        working-directory: backend
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
@@ -383,7 +383,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: coverage-reports
-          path: apps/backend/target/site/jacoco
+          path: backend/target/site/jacoco
 
       - name: SonarQube Scan
         if: env.SONAR_TOKEN != ''
@@ -412,9 +412,9 @@ jobs:
         with:
           name: sonarqube-evidence
           path: |
-            apps/backend/.scannerwork/report-task.txt
-            apps/backend/.scannerwork/scanner-report/
-            apps/backend/target/sonar/
+            backend/.scannerwork/report-task.txt
+            backend/.scannerwork/scanner-report/
+            backend/target/sonar/
           if-no-files-found: warn
 
   # Stage 7: Deploy to Staging Environment
@@ -460,7 +460,7 @@ jobs:
         if: steps.check_aws.outputs.aws_configured != 'true'
         run: |
           echo "WARNING - AWS credentials not configured. Skipping Terraform deployment."
-          echo "NOTE - To enable AWS deployment, configure secrets in Settings → Environments → staging"
+          echo "NOTE - To enable AWS deployment, configure secrets in Settings 鈫?Environments 鈫?staging"
 
   # Stage 8: Deploy to Production Environment
   deploy-production:
@@ -508,7 +508,7 @@ jobs:
         if: steps.check_aws.outputs.aws_configured != 'true'
         run: |
           echo "WARNING - AWS credentials not configured. Skipping Terraform deployment."
-          echo "NOTE - To enable AWS deployment, configure secrets in Settings → Environments → production"
+          echo "NOTE - To enable AWS deployment, configure secrets in Settings 鈫?Environments 鈫?production"
 
   # Stage 6: Run Integration Tests
   integration-tests:
@@ -518,7 +518,7 @@ jobs:
     if: github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/feature/cicdfeature'
     defaults:
       run:
-        working-directory: apps/backend
+        working-directory: backend
     services:
       mongodb:
         image: mongo:latest
@@ -556,8 +556,8 @@ jobs:
         with:
           name: test-reports
           path: |
-            apps/backend/target/surefire-reports/
-            apps/backend/target/failsafe-reports/
+            backend/target/surefire-reports/
+            backend/target/failsafe-reports/
           if-no-files-found: warn
 
   # Stage 7: Smoke Tests
@@ -697,7 +697,7 @@ jobs:
       - name: Skip Smoke Tests Warning
         if: steps.check_deployment.outputs.has_deployment != 'true'
         run: |
-          echo "⚠️ Smoke tests skipped - no production deployment URL configured"
+          echo "鈿狅笍 Smoke tests skipped - no production deployment URL configured"
           echo "Configure PRODUCTION_URL secret to enable production smoke tests"
 
   # Stage 8: Performance Tests
@@ -924,9 +924,9 @@ jobs:
           for f in zap-report.html zap-report.json zap-report.xml zap-report.md \
                    zap-report-full.html zap-report-full.json zap-report-full.xml zap-report-full.md; do
             if [ -f "dast-report/$f" ] && [ -s "dast-report/$f" ]; then
-              echo "✓ $f ($(wc -c < dast-report/$f) bytes)"
+              echo "鉁?$f ($(wc -c < dast-report/$f) bytes)"
             else
-              echo "✗ $f missing or empty"
+              echo "鉁?$f missing or empty"
             fi
           done
 

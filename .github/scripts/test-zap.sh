@@ -1,48 +1,48 @@
-#!/bin/bash
-# OWASP ZAP 本地测试脚本
-# 用于在本地环境测试 ZAP 扫描配置
+﻿#!/bin/bash
+# OWASP ZAP 鏈湴娴嬭瘯鑴氭湰
+# 鐢ㄤ簬鍦ㄦ湰鍦扮幆澧冩祴璇?ZAP 鎵弿閰嶇疆
 
 set -e
 
 echo "========================================="
-echo "OWASP ZAP DAST 本地测试"
+echo "OWASP ZAP DAST 鏈湴娴嬭瘯"
 echo "========================================="
 
-# 配置变量
+# 閰嶇疆鍙橀噺
 TARGET_URL="${1:-http://localhost:8090}"
 REPORT_DIR="./zap-reports"
 
-echo "目标 URL: $TARGET_URL"
-echo "报告目录: $REPORT_DIR"
+echo "鐩爣 URL: $TARGET_URL"
+echo "鎶ュ憡鐩綍: $REPORT_DIR"
 
-# 创建报告目录
+# 鍒涘缓鎶ュ憡鐩綍
 mkdir -p "$REPORT_DIR"
 
-# 步骤 1: 检查目标应用是否运行
+# 姝ラ 1: 妫€鏌ョ洰鏍囧簲鐢ㄦ槸鍚﹁繍琛?
 echo ""
-echo "步骤 1/4: 检查目标应用..."
+echo "姝ラ 1/4: 妫€鏌ョ洰鏍囧簲鐢?.."
 if curl -sf "$TARGET_URL/actuator/health" > /dev/null; then
-    echo "✓ 应用正在运行"
+    echo "鉁?搴旂敤姝ｅ湪杩愯"
 else
-    echo "✗ 应用未运行或不可达"
-    echo "请先启动应用：java -jar apps/backend/target/EcoGo-*.jar"
+    echo "鉁?搴旂敤鏈繍琛屾垨涓嶅彲杈?
+    echo "璇峰厛鍚姩搴旂敤锛歫ava -jar backend/target/EcoGo-*.jar"
     exit 1
 fi
 
-# 步骤 2: 运行 ZAP 基线扫描
+# 姝ラ 2: 杩愯 ZAP 鍩虹嚎鎵弿
 echo ""
-echo "步骤 2/4: 运行 ZAP 基线扫描..."
+echo "姝ラ 2/4: 杩愯 ZAP 鍩虹嚎鎵弿..."
 docker run --rm --network="host" -v "$(pwd):/zap/wrk/:rw" \
     -t zaproxy/zap-stable zap-baseline.py \
     -t "$TARGET_URL" \
     -g gen.conf \
     -r "$REPORT_DIR/baseline-report.html" \
     -w "$REPORT_DIR/baseline-report.md" \
-    -J "$REPORT_DIR/baseline-report.json" || echo "基线扫描完成（可能有告警）"
+    -J "$REPORT_DIR/baseline-report.json" || echo "鍩虹嚎鎵弿瀹屾垚锛堝彲鑳芥湁鍛婅锛?
 
-# 步骤 3: 运行 ZAP 完整扫描（使用配置文件）
+# 姝ラ 3: 杩愯 ZAP 瀹屾暣鎵弿锛堜娇鐢ㄩ厤缃枃浠讹級
 echo ""
-echo "步骤 3/4: 运行 ZAP 完整扫描..."
+echo "姝ラ 3/4: 杩愯 ZAP 瀹屾暣鎵弿..."
 if  [[ -f ".zap/zap-config.yaml" ]]; then
     docker run --rm --network="host" -v "$(pwd):/zap/wrk/:rw" \
         -t zaproxy/zap-stable zap-full-scan.py \
@@ -50,29 +50,29 @@ if  [[ -f ".zap/zap-config.yaml" ]]; then
         -c .zap/zap-config.yaml \
         -r "$REPORT_DIR/full-report.html" \
         -w "$REPORT_DIR/full-report.md" \
-        -J "$REPORT_DIR/full-report.json" || echo "完整扫描完成（可能有告警）"
+        -J "$REPORT_DIR/full-report.json" || echo "瀹屾暣鎵弿瀹屾垚锛堝彲鑳芥湁鍛婅锛?
 else
-    echo "⚠ 未找到 .zap/zap-config.yaml，跳过完整扫描"
+    echo "鈿?鏈壘鍒?.zap/zap-config.yaml锛岃烦杩囧畬鏁存壂鎻?
 fi
 
-# 步骤 4: 生成报告摘要
+# 姝ラ 4: 鐢熸垚鎶ュ憡鎽樿
 echo ""
-echo "步骤 4/4: 生成报告摘要..."
+echo "姝ラ 4/4: 鐢熸垚鎶ュ憡鎽樿..."
 echo "========================================="
-echo "扫描报告已生成"
+echo "鎵弿鎶ュ憡宸茬敓鎴?
 echo "========================================="
-ls -lh "$REPORT_DIR"/*.html 2>/dev/null || echo "未找到 HTML 报告"
-ls -lh "$REPORT_DIR"/*.md 2>/dev/null || echo "未找到 Markdown 报告"
-ls -lh "$REPORT_DIR"/*.json 2>/dev/null || echo "未找到 JSON 报告"
+ls -lh "$REPORT_DIR"/*.html 2>/dev/null || echo "鏈壘鍒?HTML 鎶ュ憡"
+ls -lh "$REPORT_DIR"/*.md 2>/dev/null || echo "鏈壘鍒?Markdown 鎶ュ憡"
+ls -lh "$REPORT_DIR"/*.json 2>/dev/null || echo "鏈壘鍒?JSON 鎶ュ憡"
 
 echo ""
-echo "✓ ZAP 扫描测试完成！"
+echo "鉁?ZAP 鎵弿娴嬭瘯瀹屾垚锛?
 echo ""
-echo "查看报告："
-echo "  - 基线扫描: $REPORT_DIR/baseline-report.html"
-echo "  - 完整扫描: $REPORT_DIR/full-report.html"
+echo "鏌ョ湅鎶ュ憡锛?
+echo "  - 鍩虹嚎鎵弿: $REPORT_DIR/baseline-report.html"
+echo "  - 瀹屾暣鎵弿: $REPORT_DIR/full-report.html"
 echo ""
-echo "在浏览器中打开报告："
+echo "鍦ㄦ祻瑙堝櫒涓墦寮€鎶ュ憡锛?
 if [[ "$OSTYPE" == "darwin"* ]]; then
     echo "  open $REPORT_DIR/baseline-report.html"
 elif [[ "$OSTYPE" == "linux-gnu"* ]]; then

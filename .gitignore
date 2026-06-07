@@ -1,6 +1,6 @@
-# ===========================================================================
+﻿# ===========================================================================
 # EcoGo monorepo root .gitignore
-# Component-specific ignores also live in apps/*/.gitignore
+# Component-specific ignores also live in module-level .gitignore files
 # ===========================================================================
 
 # --- OS / editor ---
@@ -22,9 +22,9 @@ logs/
 *.gz
 
 # ===========================================================================
-# Backend (apps/backend) — Maven / Spring Boot
+# Backend (backend) 鈥?Maven / Spring Boot
 # Note: SAST/DAST report patterns (e.g. *.html, spotbugsXml.xml, zap-report.*)
-# are intentionally kept in apps/backend/.gitignore rather than here, so a
+# are intentionally kept in backend/.gitignore rather than here, so a
 # repo-wide *.html rule does not ignore legitimate files like the web app's
 # index.html.
 # ===========================================================================
@@ -40,7 +40,7 @@ app.log
 build-artifacts/
 
 # ===========================================================================
-# Android (apps/android) — Gradle
+# Android (android) 鈥?Gradle
 # ===========================================================================
 *.iml
 .gradle/
@@ -60,7 +60,7 @@ proguard/
 build/
 
 # ===========================================================================
-# Web admin (apps/admin-web) — Node / Vite
+# Web admin (web) 鈥?Node / Vite
 # ===========================================================================
 node_modules/
 dist/
