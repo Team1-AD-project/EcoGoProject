@@ -23,27 +23,20 @@ logs/
 
 # ===========================================================================
 # Backend (apps/backend) — Maven / Spring Boot
+# Note: SAST/DAST report patterns (e.g. *.html, spotbugsXml.xml, zap-report.*)
+# are intentionally kept in apps/backend/.gitignore rather than here, so a
+# repo-wide *.html rule does not ignore legitimate files like the web app's
+# index.html.
 # ===========================================================================
 target/
 HELP.md
 .mvn/wrapper/maven-wrapper.jar
 cp.txt
-
-# SAST / DAST reports
-*.html
-dependency-check-report.*
-spotbugsXml.xml
-checkstyle-result.xml
-zap-reports/
-zap-report.*
-testreport.*
-gen.conf
 app.log
 
 # Build artifacts
 *.jar
 *.tar.gz
-dist/
 build-artifacts/
 
 # ===========================================================================
@@ -70,6 +63,7 @@ build/
 # Web admin (apps/admin-web) — Node / Vite
 # ===========================================================================
 node_modules/
+dist/
 dist-ssr/
 *.local
 coverage/
