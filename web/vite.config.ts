@@ -16,7 +16,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://47.129.124.55:8090',
+        target: process.env.VITE_PROXY_TARGET || 'http://localhost:8090',
         changeOrigin: true,
         secure: false,
       },
