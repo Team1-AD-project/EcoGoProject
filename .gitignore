@@ -1,0 +1,119 @@
+# ===========================================================================
+# EcoGo monorepo root .gitignore
+# Component-specific ignores also live in apps/*/.gitignore
+# ===========================================================================
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# --- Local AI / agent tooling ---
+.claude/
+.cursor/
+
+# --- Logs ---
+logs/
+*.log
+*.gz
+
+# ===========================================================================
+# Backend (apps/backend) — Maven / Spring Boot
+# ===========================================================================
+target/
+HELP.md
+.mvn/wrapper/maven-wrapper.jar
+cp.txt
+
+# SAST / DAST reports
+*.html
+dependency-check-report.*
+spotbugsXml.xml
+checkstyle-result.xml
+zap-reports/
+zap-report.*
+testreport.*
+gen.conf
+app.log
+
+# Build artifacts
+*.jar
+*.tar.gz
+dist/
+build-artifacts/
+
+# ===========================================================================
+# Android (apps/android) — Gradle
+# ===========================================================================
+*.iml
+.gradle/
+local.properties
+/captures
+.externalNativeBuild
+.cxx
+*.apk
+*.ap_
+*.aab
+bin/
+gen/
+out/
+proguard/
+
+# Generic build output (kept after Maven/Gradle sections)
+build/
+
+# ===========================================================================
+# Web admin (apps/admin-web) — Node / Vite
+# ===========================================================================
+node_modules/
+dist-ssr/
+*.local
+coverage/
+test_output*.txt
+coverage_output.txt
+
+# ===========================================================================
+# Python / ML (ml/)
+# ===========================================================================
+__pycache__/
+*.pyc
+*.pyo
+.coverage
+.venv/
+venv/
+
+# ===========================================================================
+# Infra (infra/)
+# ===========================================================================
+# Ansible
+ansible/vars/secrets.yml
+*.vault
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+.terraform.lock.hcl
+tfplan
+# Monitoring
+prometheus-data/
+grafana-data/
+mongodb-data/
+
+# ===========================================================================
+# Environment / secrets
+# ===========================================================================
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.cert
+*.crt
+Dockerfile.local
+docker-compose.local.yml
